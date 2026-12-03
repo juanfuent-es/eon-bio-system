@@ -9,6 +9,7 @@ import {
   getArticleBySlug,
   getCanonicalArticleUrl,
   isSafeSlug,
+  readingMinutes,
   type Article,
 } from '@/lib/blog/articles'
 import { pageMetadata } from '@/lib/metadata'
@@ -100,6 +101,7 @@ export default async function ArticlePage({ params }: PageProps) {
   }
 
   const publishedDate = formatArticleDate(article.published_at)
+  const minutes = readingMinutes(article.content)
   const cover = article.cover_image
   const categoryHref = `/publicaciones?category=${encodeURIComponent(article.category.slug)}#articulos`
 
@@ -148,6 +150,7 @@ export default async function ArticlePage({ params }: PageProps) {
                 {article.category.name}
               </Link>
               {publishedDate ? <time dateTime={article.published_at}>{publishedDate}</time> : null}
+              <span>{minutes} min de lectura</span>
             </div>
           </div>
         </Container>

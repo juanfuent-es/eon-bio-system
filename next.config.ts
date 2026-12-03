@@ -7,6 +7,13 @@ const noStoreHeaders = [
 ]
 
 const nextConfig: NextConfig = {
+  // La sección del blog es /publicaciones; /blog no es una ruta pública del sitio.
+  async redirects() {
+    return [
+      { source: '/blog', destination: '/publicaciones', permanent: true },
+      { source: '/blog/:slug', destination: '/publicaciones/:slug', permanent: true },
+    ]
+  },
   async headers() {
     return [
       {

@@ -1,16 +1,23 @@
-import { ArrowNarrowRightIcon } from '@/components/icons/arrow-narrow-right-icon'
-import { coverAlt, formatArticleDate, type ArticleSummary } from '@/lib/blog/articles'
+import { coverAlt, formatArticleShortDate, type ArticleSummary } from '@/lib/blog/articles'
 import Link from 'next/link'
 
-/** Portada (mobile/tablet) → categoría → título → sinopsis → fecha. */
-export function ArticleCard({ article, priority = false }: { article: ArticleSummary; priority?: boolean }) {
+/** Portada → categoría → título → sinopsis → fecha y tiempo de lectura. */
+export function ArticleCard({
+  article,
+  readingMinutes,
+  priority = false,
+}: {
+  article: ArticleSummary
+  readingMinutes?: number
+  priority?: boolean
+}) {
   const cover = article.cover_image
-  const date = formatArticleDate(article.published_at)
+  const date = formatArticleShortDate(article.published_at)
 
   return (
     <Link
       href={`/publicaciones/${article.slug}`}
-      className="group flex min-h-80 flex-col overflow-hidden rounded-lg bg-white text-green-950 shadow-sm ring-1 ring-green-950/8 transition-shadow hover:shadow-lg hover:shadow-green-950/10"
+      className="group flex flex-col overflow-hidden rounded-xl bg-white text-green-950 shadow-sm ring-1 ring-green-950/5 transition-shadow hover:shadow-lg hover:shadow-green-950/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500"
     >
       <div className="aspect-video w-full overflow-hidden bg-green-900/10">
         {cover ? (
@@ -29,24 +36,19 @@ export function ArticleCard({ article, priority = false }: { article: ArticleSum
           />
         ) : null}
       </div>
-      <div className="flex flex-1 flex-col gap-4 p-5">
-        <span className="w-fit rounded-full bg-orange-500/10 px-3 py-1 text-xs/4 font-semibold tracking-[0.08em] text-orange-700 uppercase">
+      <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
+        <span className="text-xs/5 font-semibold tracking-[0.08em] text-orange-600 uppercase">
           {article.category.name}
         </span>
-        <h2 className="article-card-title">{article.title}</h2>
-        {article.synopsis ? <p className="leading-snug text-green-900/72">{article.synopsis}</p> : null}
-        <div className="mt-auto flex items-center justify-between gap-4 pt-2 text-sm/7">
-          {date ? (
-            <time dateTime={article.published_at} className="text-green-700">
-              {date}
-            </time>
-          ) : (
-            <span />
-          )}
-          <span className="inline-flex items-center gap-2 font-semibold text-green-800">
-            Leer nota <ArrowNarrowRightIcon className="size-5" />
-          </span>
-        </div>
+        <h2 className="article-card-title transition-colors group-hover:text-orange-600">{article.title}</h2>
+        {article.synopsis ? <p className="line-clamp-3 text-sm/6 text-green-900/72">{article.synopsis}</p> : null}
+        {date || readingMinutes ? (
+          <div className="mt-auto flex flex-wrap items-center gap-x-2 pt-3 text-xs/5 text-green-700">
+            {date ? <time dateTime={article.published_at}>{date}</time> : null}
+            {date && readingMinutes ? <span aria-hidden="true">•</span> : null}
+            {readingMinutes ? <span>{readingMinutes} min de lectura</span> : null}
+          </div>
+        ) : null}
       </div>
     </Link>
   )

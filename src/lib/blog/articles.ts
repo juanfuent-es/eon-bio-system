@@ -70,7 +70,7 @@ export type BlogApiResult<T> = {
   status: number
 }
 
-const BLOG_API_BASE_URL = process.env.BLOG_API_BASE_URL ?? 'https://eonbiosystem.com/blog/api/v1'
+const BLOG_API_BASE_URL = process.env.BLOG_API_BASE_URL ?? 'https://eonvyon.com/blog/api/v1'
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://eonbiosystem.com'
 const REVALIDATE_SECONDS = 300
 const REQUEST_TIMEOUT_MS = 5000
@@ -164,9 +164,57 @@ export function formatArticleDate(value: string | null | undefined) {
   if (!value) return null
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
-  return new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-    date,
+  return new Intl.DateTimeFormat('es-MX', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'America/Mexico_City',
+  }).format(date)
+}
+
+const shortDateFormat = new Intl.DateTimeFormat('es-MX', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'America/Mexico_City',
+})
+
+/** «12 May 2025»: fecha compacta de las tarjetas del listado. */
+export function formatArticleShortDate(value: string | null | undefined) {
+  if (!value) return null
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  return shortDateFormat
+    .formatToParts(date)
+    .map(({ type, value }) => (type === 'month' ? value.charAt(0).toUpperCase() + value.slice(1) : value))
+    .join('')
+}
+
+const WORDS_PER_MINUTE = 200
+
+/** Minutos de lectura del HTML de `content` (mínimo 1). */
+export function readingMinutes(content: string) {
+  const words = content
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&[a-z0-9#]+;/gi, ' ')
+    .split(/\s+/)
+    .filter(Boolean).length
+  return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE))
+}
+
+/**
+ * El listado no trae `content`, así que el tiempo de lectura se calcula desde el detalle
+ * de cada artículo (mismas peticiones cacheadas que usa `/publicaciones/{slug}`).
+ */
+export async function getReadingMinutes(slugs: string[]) {
+  const unique = [...new Set(slugs)]
+  const entries = await Promise.all(
+    unique.map(async (slug) => {
+      const { data } = await getArticleBySlug(slug).catch(() => ({ data: null }))
+      return [slug, data?.article ? readingMinutes(data.article.content) : undefined] as const
+    }),
   )
+  return new Map(entries)
 }
 
 export function getCanonicalArticleUrl(slug: string) {
