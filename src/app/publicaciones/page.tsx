@@ -11,7 +11,7 @@ import { pageMetadata } from '@/lib/metadata'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-const PAGE_SIZE = 12
+const PAGE_SIZE = 9
 /** `?demo=N` simula N páginas con los artículos reales para revisar el diseño del listado y el paginador. */
 const DEMO_MAX_PAGES = 20
 
@@ -83,6 +83,9 @@ export default async function BlogPage({ searchParams }: PageProps) {
     categories.find((c) => c.slug === filters.category)?.name ??
     fetched.find((a) => a.category.slug === filters.category)?.category.name
   const showListing = articles.length > 0 || isFiltered || failed
+  // Buscador y selector solo cuando ya hay más de una página de publicaciones (o en la vista previa / con búsqueda activa).
+  const publishedCount = categories.reduce((sum, c) => sum + c.article_count, 0) || (isFiltered ? 0 : (response.data?.total ?? 0))
+  const showSearch = publishedCount > PAGE_SIZE || Boolean(demo || filters.q)
 
   return (
     <>
@@ -95,7 +98,7 @@ export default async function BlogPage({ searchParams }: PageProps) {
         cta={
           showListing ? (
             <PlainButtonLink href="#articulos" size="lg">
-              Explorar publicaciones <ArrowNarrowRightIcon />
+              Entiende tu cuerpo <ArrowNarrowRightIcon />
             </PlainButtonLink>
           ) : undefined
         }
@@ -103,14 +106,17 @@ export default async function BlogPage({ searchParams }: PageProps) {
 
       {showListing ? (
         <section id="articulos" className="scroll-mt-28 px-4">
-          <Container className="flex flex-col gap-8 py-16 sm:gap-10 sm:py-20">
-            <div className="flex flex-col gap-6">
-              <ArticleFilters
-                categories={visibleCategories}
-                category={filters.category}
-                q={filters.q}
-                tag={filters.tag}
-              />
+          {/* Hero (16px) + sección (16px) + pt = gap + los 4px de pb-1 de los chips: el mismo aire arriba y abajo de los chips. */}
+          <Container className="flex flex-col gap-8 pt-1 pb-16 sm:gap-10 sm:pt-3 sm:pb-20">
+            <div className="flex flex-col gap-4">
+              {showSearch ? (
+                <ArticleFilters
+                  categories={visibleCategories}
+                  category={filters.category}
+                  q={filters.q}
+                  tag={filters.tag}
+                />
+              ) : null}
               {visibleCategories.length > 0 ? (
                 <CategoryChips
                   categories={visibleCategories}

@@ -23,7 +23,8 @@ export function ArticleCard({
       href={`/publicaciones/${article.slug}`}
       className="group flex flex-col overflow-hidden rounded-xl bg-white text-green-950 shadow-sm ring-1 ring-green-950/5 transition-shadow hover:shadow-lg hover:shadow-green-950/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500"
     >
-      <div className="aspect-video w-full overflow-hidden bg-green-900/10">
+      {/* Mismas capas que las portadas del Hero: foto al 75% sobre negro, degradado en multiply, sombra y grano. */}
+      <div className="relative isolate aspect-video w-full overflow-hidden bg-black">
         {cover ? (
           // Las versiones ya vienen generadas por el CMS; no pasan por el optimizador de Next.
           // eslint-disable-next-line @next/next/no-img-element
@@ -36,9 +37,15 @@ export function ArticleCard({
             alt={coverAlt(article)}
             loading={priority ? 'eager' : 'lazy'}
             decoding="async"
-            className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            className="absolute inset-0 -z-10 size-full object-cover opacity-75 transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : null}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[url(/gradients/orange-green.svg)] bg-cover bg-center mix-blend-multiply"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/50 to-transparent" />
+        <div aria-hidden="true" className="noise-overlay" />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
         <span className="text-xs/5 font-semibold tracking-[0.08em] text-orange-600 uppercase">

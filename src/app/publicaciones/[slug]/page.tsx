@@ -154,11 +154,13 @@ export default async function ArticlePage({ params }: PageProps) {
       >
         <Container>
           <div className="mx-auto mb-10 flex max-w-xl flex-wrap items-center justify-between gap-4 border-b border-green-900/15 pb-6">
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-green-700">
-              <Link href={categoryHref} className="hover:text-orange-600">
-                {article.category.name}
-              </Link>
-              {publishedDate ? <time dateTime={article.published_at}>{publishedDate}</time> : null}
+            {/* La categoría ya está en la píldora del hero. */}
+            <div className="flex flex-col text-sm/6 text-green-700">
+              {publishedDate ? (
+                <time dateTime={article.published_at} className="text-green-900">
+                  {publishedDate}
+                </time>
+              ) : null}
               <span>{minutes} min de lectura</span>
             </div>
             <ShareArticleButton slug={article.slug} title={article.title} url={getCanonicalArticleUrl(article.slug)} />

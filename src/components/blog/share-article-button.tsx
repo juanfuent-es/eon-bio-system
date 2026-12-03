@@ -29,7 +29,7 @@ export function ShareArticleButton({ slug, title, url }: { slug: string; title: 
   function loadImage() {
     requestRef.current ??= fetch(`/publicaciones/${slug}/compartir`)
       .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(String(response.status)))))
-      .then((blob) => (fileRef.current = new File([blob], `eon-${slug}.png`, { type: 'image/png' })))
+      .then((blob) => (fileRef.current = new File([blob], `eon-${slug}.jpg`, { type: 'image/jpeg' })))
       .catch(() => {
         requestRef.current = null
         return null
@@ -105,7 +105,7 @@ export function ShareArticleButton({ slug, title, url }: { slug: string; title: 
         onTouchStart={loadImage}
         onFocus={loadImage}
         disabled={status === 'preparing'}
-        className={buttonStyles('secondary')}
+        className={`${buttonStyles('secondary')} cursor-pointer disabled:cursor-wait`}
       >
         <ShareIcon />
         {labels[status]}
