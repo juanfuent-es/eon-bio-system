@@ -1,5 +1,6 @@
 import { Container } from '@/components/elements/container'
-import { getArticleBlocks } from '@/lib/blog/content'
+import { getArticleBlocks, splitArticleBlocks, type ArticleBlock } from '@/lib/blog/content'
+import type { ReactNode } from 'react'
 
 /** Tipografía de lectura: 16px con interlineado de 26px y listas compactas en todos los tamaños de pantalla. */
 const editorialTypography = [
@@ -26,24 +27,38 @@ const mediaLayout = [
   '[&_picture]:block [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full [&_iframe]:rounded-xl [&_iframe]:border-0',
 ].join(' ')
 
-export function ArticleContent({ content }: { content: string }) {
+function Blocks({ blocks }: { blocks: ArticleBlock[] }) {
+  return blocks.map((block, index) => (
+    <Container key={index}>
+      {block.kind === 'text' ? (
+        <div
+          className={`${editorialTypography} mx-auto max-w-xl break-words *:first:mt-0 *:last:mb-0 [&_pre]:overflow-x-auto [&_.article-table]:my-6 [&_.article-table]:overflow-x-auto [&_.article-table_table]:my-0 [&_table]:tabular-nums [&_td_p]:my-0 [&_th_p]:my-0 [&_figure:not(.article-table)_table]:block [&_figure:not(.article-table)_table]:overflow-x-auto`}
+          dangerouslySetInnerHTML={{ __html: block.html }}
+        />
+      ) : (
+        <div
+          className={`${editorialTypography} ${mediaLayout} mx-auto max-w-4xl`}
+          dangerouslySetInnerHTML={{ __html: block.html }}
+        />
+      )}
+    </Container>
+  ))
+}
+
+/** `midpoint` se intercala cerca de la mitad del texto (ver `splitArticleBlocks`). */
+export function ArticleContent({ content, midpoint }: { content: string; midpoint?: ReactNode }) {
+  const blocks = getArticleBlocks(content)
+  const { before, after } = midpoint ? splitArticleBlocks(blocks) : { before: blocks, after: [] }
+
   return (
     <div className="space-y-6">
-      {getArticleBlocks(content).map((block, index) => (
-        <Container key={index}>
-          {block.kind === 'text' ? (
-            <div
-              className={`${editorialTypography} mx-auto max-w-xl break-words *:first:mt-0 *:last:mb-0 [&_pre]:overflow-x-auto [&_.article-table]:my-6 [&_.article-table]:overflow-x-auto [&_.article-table_table]:my-0 [&_table]:tabular-nums [&_td_p]:my-0 [&_th_p]:my-0 [&_figure:not(.article-table)_table]:block [&_figure:not(.article-table)_table]:overflow-x-auto`}
-              dangerouslySetInnerHTML={{ __html: block.html }}
-            />
-          ) : (
-            <div
-              className={`${editorialTypography} ${mediaLayout} mx-auto max-w-4xl`}
-              dangerouslySetInnerHTML={{ __html: block.html }}
-            />
-          )}
-        </Container>
-      ))}
+      <Blocks blocks={before} />
+      {after.length > 0 ? (
+        <>
+          {midpoint}
+          <Blocks blocks={after} />
+        </>
+      ) : null}
     </div>
   )
 }

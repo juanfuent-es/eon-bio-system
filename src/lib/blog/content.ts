@@ -121,3 +121,54 @@ export function getArticleBlocks(content: string): ArticleBlock[] {
   parseFragment(clean).childNodes.forEach(visit)
   return blocks
 }
+
+type Unit = { kind: ArticleBlock['kind']; html: string; text: string; tag?: string }
+
+const headingTags = new Set(['h2', 'h3', 'h4'])
+
+function textOf(node: Node): string {
+  if (node.nodeName === '#text') return 'value' in node ? String(node.value) : ''
+  return isElement(node) ? node.childNodes.map(textOf).join('') : ''
+}
+
+/**
+ * Parte el artículo cerca de la mitad de su texto para intercalar un bloque (p. ej. un llamado a la acción).
+ * Solo corta entre elementos de primer nivel, prefiere hacerlo justo antes de un subtítulo y nunca después de
+ * un párrafo que termina en «:» (suele presentar la lista que sigue). Con muy poco texto devuelve todo en `before`.
+ */
+export function splitArticleBlocks(blocks: ArticleBlock[]): { before: ArticleBlock[]; after: ArticleBlock[] } {
+  const units: Unit[] = blocks.flatMap((block): Unit[] =>
+    block.kind === 'media'
+      ? [{ kind: 'media', html: block.html, text: '' }]
+      : parseFragment(block.html).childNodes.map((node) => ({
+          kind: 'text',
+          html: isElement(node) ? serializeOuter(node) : 'value' in node ? String(node.value) : '',
+          text: textOf(node).trim(),
+          tag: isElement(node) ? node.tagName : undefined,
+        })),
+  )
+  const total = units.reduce((sum, unit) => sum + unit.text.length, 0)
+  let best: { index: number; score: number } | null = null
+  let seen = 0
+
+  for (let index = 1; index < units.length; index++) {
+    seen += units[index - 1].text.length
+    const position = seen / Math.max(total, 1)
+    if (position < 0.3 || position > 0.7 || units[index - 1].text.endsWith(':')) continue
+    const score = Math.abs(position - 0.5) - (headingTags.has(units[index].tag ?? '') ? 0.12 : 0)
+    if (!best || score < best.score) best = { index, score }
+  }
+
+  function regroup(slice: Unit[]) {
+    const grouped: ArticleBlock[] = []
+    for (const unit of slice) {
+      const previous = grouped.at(-1)
+      if (unit.kind === 'text' && previous?.kind === 'text') previous.html += unit.html
+      else grouped.push({ kind: unit.kind, html: unit.html })
+    }
+    return grouped.filter((block) => block.html.trim())
+  }
+
+  if (!best || total < 1200) return { before: blocks, after: [] }
+  return { before: regroup(units.slice(0, best.index)), after: regroup(units.slice(best.index)) }
+}

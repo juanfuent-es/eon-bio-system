@@ -1,4 +1,5 @@
 import { ArticleCard } from '@/components/blog/article-card'
+import { ApplyCallout, SystemCallout } from '@/components/blog/article-callouts'
 import { ArticleContent } from '@/components/blog/article-content'
 import { ReadingProgress } from '@/components/blog/reading-progress'
 import { ShareArticleButton } from '@/components/blog/share-article-button'
@@ -167,7 +168,7 @@ export default async function ArticlePage({ params }: PageProps) {
           </div>
         </Container>
 
-        <ArticleContent content={article.content} />
+        <ArticleContent content={article.content} midpoint={<SystemCallout />} />
 
         {article.tags.length > 0 ? (
           <Container>
@@ -222,6 +223,8 @@ export default async function ArticlePage({ params }: PageProps) {
           </footer>
         </Container>
       </article>
+
+      <ApplyCallout />
 
       {related.length > 0 ? (
         <aside aria-labelledby="mas-publicaciones" className="px-4">

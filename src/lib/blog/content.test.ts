@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getArticleBlocks } from './content'
+import { getArticleBlocks, splitArticleBlocks } from './content'
 
 test('removes CMS presentation while keeping semantic text and links', () => {
   const blocks = getArticleBlocks(
@@ -91,4 +91,33 @@ test('marks landscape images for 16:9 cover and everything else for contain', ()
     [...html.matchAll(/data-orientation="(\w+)"/g)].map((match) => match[1]),
     ['landscape', 'portrait', 'portrait'],
   )
+})
+
+test('splits the article near its middle, before a heading and never after a colon', () => {
+  const paragraph = (n: number) => `<p>${'Texto de lectura '.repeat(20)}${n}.</p>`
+  const html = [
+    paragraph(1),
+    paragraph(2),
+    '<p>Por eso debemos distinguir tres elementos:</p>',
+    '<ul><li>Uno</li><li>Dos</li></ul>',
+    paragraph(3),
+    '<h2>Segunda parte</h2>',
+    paragraph(4),
+    '<img src="https://eonbiosystem.com/a.webp" width="1600" height="900">',
+    paragraph(5),
+    paragraph(6),
+  ].join('')
+  const { before, after } = splitArticleBlocks(getArticleBlocks(html))
+  assert.match(after[0].html, /^<h2>Segunda parte<\/h2>/)
+  assert.match(before.at(-1)!.html, /3\.<\/p>$/)
+  assert.deepEqual(
+    after.map((block) => block.kind),
+    ['text', 'media', 'text'],
+  )
+})
+
+test('keeps short articles whole', () => {
+  const { before, after } = splitArticleBlocks(getArticleBlocks('<p>Breve.</p><p>Muy breve.</p>'))
+  assert.equal(before.length, 1)
+  assert.equal(after.length, 0)
 })
