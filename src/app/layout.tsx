@@ -10,6 +10,7 @@ import {
 } from '@/components/sections/footer-with-newsletter-form-categories-and-social-icons'
 import { SiteHeader } from '@/components/site-header'
 import { pageMetadata } from '@/lib/metadata'
+import { siteContact, siteFineprint, siteLegal, siteLocation, siteSocial } from '@/lib/site'
 import type { Metadata } from 'next'
 import './globals.css'
 
@@ -75,19 +76,23 @@ export default function RootLayout({
                   <h3 className="mb-2 font-semibold">Visítanos</h3>
                   <address className="text-sm/7 not-italic">
                     <a
-                      href="https://maps.app.goo.gl/7HCJZv8jL7gShTRs9"
+                      href={siteLocation.mapsUrl}
                       target="_blank"
                       title="Ver Ubicación en GoogleMaps"
                       className="transition-colors md:hover:text-orange-600"
                     >
-                      <p className="font-medium">Alotepec #50, Coapa, Villa Quietud</p>
-                      <p>Alcaldía Coyoacán. CP #04918</p>
-                      <p>Ciudad de México, CDMX</p>
+                      <p className="font-medium">{siteLocation.street}</p>
+                      {siteLocation.lines.map((line) => (
+                        <p key={line}>{line}</p>
+                      ))}
                     </a>
                     <div className="mt-4">
                       <h3 className="mb-2 font-semibold text-green-800">Horario:</h3>
-                      <p>Lunes a viernes de 10:00 am - 7:00 pm</p>
-                      <p>Sábado de 8:00 am - 4:00 pm</p>
+                      {siteLocation.schedule.map(({ days, hours }) => (
+                        <p key={days}>
+                          {days} de {hours}
+                        </p>
+                      ))}
                     </div>
                   </address>
                 </div>
@@ -96,26 +101,28 @@ export default function RootLayout({
             links={
               <>
                 <FooterCategory title="Legal">
-                  <FooterLink href="/privacidad">Aviso de Privacidad</FooterLink>
-                  <FooterLink href="/terminos-condiciones">Términos y Condiciones</FooterLink>
+                  {siteLegal.map(({ href, label }) => (
+                    <FooterLink key={href} href={href}>
+                      {label}
+                    </FooterLink>
+                  ))}
                 </FooterCategory>
                 <FooterCategory title="Contacto">
-                  <FooterLink href="mailto:contacto@eonbiosystem.com">contacto@eonbiosystem.com</FooterLink>
-                  <FooterLink target="_blank" href="https://wa.me/+525549562488">
-                    Whatsapp: 55 49 56 24 88
+                  <FooterLink href={`mailto:${siteContact.email}`}>{siteContact.email}</FooterLink>
+                  <FooterLink target="_blank" href={siteContact.whatsapp.href}>
+                    Whatsapp: {siteContact.whatsapp.label}
                   </FooterLink>
                 </FooterCategory>
               </>
             }
-            fineprint="© 2026 EON BioSystem. Todos los derechos reservados."
+            fineprint={siteFineprint}
             socialLinks={
               <>
-                <SocialLink href="https://www.instagram.com/eonbiosystem" name="Instagram" target="_blank">
-                  <InstagramIcon />
-                </SocialLink>
-                <SocialLink href="https://www.facebook.com/eonbiosystem" name="Facebook" target="_blank">
-                  <FacebookIcon />
-                </SocialLink>
+                {siteSocial.map(({ name, href }) => (
+                  <SocialLink key={name} href={href} name={name} target="_blank">
+                    {name === 'Instagram' ? <InstagramIcon /> : <FacebookIcon />}
+                  </SocialLink>
+                ))}
               </>
             }
           />
