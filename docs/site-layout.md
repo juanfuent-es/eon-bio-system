@@ -2,7 +2,7 @@
 
 `src/app/layout.tsx` envuelve todas las rutas con `SiteHeader`, `Main` y el footer. Las páginas no agregan headers propios ni botones flotantes sobre el hero.
 
-`SiteHeader` muestra enlaces a `/publicaciones`, `/muscle-assessment` y `/sistema`. El logo circular lleva a `/`; no hay un botón Home y `/home` permanece accesible por URL sin aparecer en el menú. En `/` se ocultan temporalmente los enlaces. Las rutas hijas mantienen activo su enlace de sección. En móvil los enlaces se despliegan mediante el botón Menú y se cierran al elegir destino o pulsar Escape.
+`SiteHeader` muestra enlaces a `/publicaciones`, `/muscle-assessment`, `/sistema` y `/aplica`, en ese orden. El logo circular lleva a `/`; no hay un botón Home y `/home` permanece accesible por URL sin aparecer en el menú. En `/` se ocultan temporalmente los enlaces. Las rutas hijas mantienen activo su enlace de sección. En móvil los enlaces se despliegan mediante el botón Menú y se cierran al elegir destino o pulsar Escape.
 
 `Hero` conserva el diseño original: fotografía, degradados, bordes redondeados, contenido inferior y la textura de ruido de `Wallpaper` superpuesta sobre la imagen. Cada página aporta imagen, título, texto y acciones.
 

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NavButtonLink } from './elements/nav-button'
 
 const navigation = [
+  { href: '/publicaciones', label: 'Publicaciones' },
   { href: '/muscle-assessment', label: 'Muscle Assessment' },
   { href: '/sistema', label: 'Sistema' },
   { href: '/aplica', label: 'Aplica' },

@@ -28,6 +28,16 @@ function containsMedia(node: Node): boolean {
   return isElement(node) && (isMedia(node) || node.childNodes.some(containsMedia))
 }
 
+/**
+ * Las horizontales se recortan a 16:9 (cover); verticales, cuadradas o sin medidas se muestran completas (contain).
+ * Se calcula con `width`/`height` del CMS; el valor que mande el CMS en `data-orientation` se reemplaza.
+ */
+function imageOrientation(attribs: Record<string, string>) {
+  const width = Number.parseFloat(attribs.width ?? '')
+  const height = Number.parseFloat(attribs.height ?? '')
+  return width > 0 && height > 0 && width > height ? 'landscape' : 'portrait'
+}
+
 export function sanitizeArticleHtml(content: string) {
   // Presentation belongs to the site. Preserve semantic markup and media/link
   // attributes, but discard CMS styles, classes, font attributes and scripts.
@@ -35,7 +45,7 @@ export function sanitizeArticleHtml(content: string) {
     allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img', 'picture', 'source', 'video', 'iframe'],
     allowedAttributes: {
       a: ['href', 'title', 'target', 'rel'],
-      img: ['src', 'alt', 'width', 'height', 'loading', 'decoding'],
+      img: ['src', 'alt', 'width', 'height', 'loading', 'decoding', 'data-orientation'],
       source: ['src', 'srcset', 'sizes', 'type', 'media'],
       video: ['src', 'poster', 'controls', 'preload', 'width', 'height'],
       iframe: ['src', 'title', 'width', 'height', 'loading', 'allow', 'allowfullscreen', 'referrerpolicy'],
@@ -57,7 +67,10 @@ export function sanitizeArticleHtml(content: string) {
         tagName,
         attribs: { ...attribs, target: '_blank', rel: 'noopener noreferrer' },
       }),
-      img: (tagName, attribs) => ({ tagName, attribs: { ...attribs, loading: 'lazy', decoding: 'async' } }),
+      img: (tagName, attribs) => ({
+        tagName,
+        attribs: { ...attribs, loading: 'lazy', decoding: 'async', 'data-orientation': imageOrientation(attribs) },
+      }),
       video: (tagName, attribs) => ({ tagName, attribs: { ...attribs, controls: '', preload: 'none' } }),
       iframe: (tagName, attribs) => ({
         tagName,

@@ -80,3 +80,15 @@ test('marks content images as lazy and async', () => {
   assert.match(blocks[0].html, /loading="lazy"/)
   assert.match(blocks[0].html, /decoding="async"/)
 })
+
+test('marks landscape images for 16:9 cover and everything else for contain', () => {
+  const html = getArticleBlocks(
+    '<img src="https://eonbiosystem.com/a.webp" width="1600" height="1200"><img src="https://eonbiosystem.com/b.webp" width="1080" height="1350" data-orientation="landscape"><img src="https://eonbiosystem.com/c.webp">',
+  )
+    .map((block) => block.html)
+    .join('')
+  assert.deepEqual(
+    [...html.matchAll(/data-orientation="(\w+)"/g)].map((match) => match[1]),
+    ['landscape', 'portrait', 'portrait'],
+  )
+})

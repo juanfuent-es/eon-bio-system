@@ -1,9 +1,10 @@
 import { ArticleCard } from '@/components/blog/article-card'
 import { ArticleContent } from '@/components/blog/article-content'
+import { ReadingProgress } from '@/components/blog/reading-progress'
+import { ShareArticleButton } from '@/components/blog/share-article-button'
 import { PlainButtonLink } from '@/components/elements/button'
 import { Container } from '@/components/elements/container'
 import { Heading } from '@/components/elements/heading'
-import { ArrowNarrowLeftIcon } from '@/components/icons/arrow-narrow-left-icon'
 import { ArrowNarrowRightIcon } from '@/components/icons/arrow-narrow-right-icon'
 import { InstagramIcon } from '@/components/icons/social/instagram-icon'
 import { Hero } from '@/components/sections/hero'
@@ -145,16 +146,14 @@ export default async function ArticlePage({ params }: PageProps) {
         subheadline={article.synopsis ? <p>{article.synopsis}</p> : null}
       />
 
+      <ReadingProgress target="[data-blog-article]" />
+
       <article
         data-blog-article
         className="mx-4 rounded-lg bg-neutral-100 py-10 text-green-900 sm:py-16 lg:rounded-xl xl:rounded-2xl 2xl:rounded-3xl"
       >
         <Container>
           <div className="mx-auto mb-10 flex max-w-xl flex-wrap items-center justify-between gap-4 border-b border-green-900/15 pb-6">
-            <PlainButtonLink href="/publicaciones" className="w-fit">
-              <ArrowNarrowLeftIcon className="size-5" />
-              Publicaciones
-            </PlainButtonLink>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-green-700">
               <Link href={categoryHref} className="hover:text-orange-600">
                 {article.category.name}
@@ -162,6 +161,7 @@ export default async function ArticlePage({ params }: PageProps) {
               {publishedDate ? <time dateTime={article.published_at}>{publishedDate}</time> : null}
               <span>{minutes} min de lectura</span>
             </div>
+            <ShareArticleButton slug={article.slug} title={article.title} url={getCanonicalArticleUrl(article.slug)} />
           </div>
         </Container>
 
