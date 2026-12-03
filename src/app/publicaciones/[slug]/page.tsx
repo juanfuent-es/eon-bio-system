@@ -1,13 +1,19 @@
+import { ArticleCard } from '@/components/blog/article-card'
 import { ArticleContent } from '@/components/blog/article-content'
 import { PlainButtonLink } from '@/components/elements/button'
 import { Container } from '@/components/elements/container'
+import { Heading } from '@/components/elements/heading'
 import { ArrowNarrowLeftIcon } from '@/components/icons/arrow-narrow-left-icon'
+import { ArrowNarrowRightIcon } from '@/components/icons/arrow-narrow-right-icon'
+import { InstagramIcon } from '@/components/icons/social/instagram-icon'
 import { Hero } from '@/components/sections/hero'
 import {
   coverAlt,
   formatArticleDate,
   getArticleBySlug,
   getCanonicalArticleUrl,
+  getReadingMinutes,
+  getRelatedArticles,
   isSafeSlug,
   readingMinutes,
   type Article,
@@ -17,6 +23,8 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+
+const AUTHOR_INSTAGRAM_URL = 'https://www.instagram.com/ricardo.sanchez.mx/'
 
 type PageProps = {
   params: Promise<{
@@ -102,6 +110,8 @@ export default async function ArticlePage({ params }: PageProps) {
 
   const publishedDate = formatArticleDate(article.published_at)
   const minutes = readingMinutes(article.content)
+  const related = await getRelatedArticles(article)
+  const relatedMinutes = await getReadingMinutes(related.map((item) => item.slug))
   const cover = article.cover_image
   const categoryHref = `/publicaciones?category=${encodeURIComponent(article.category.slug)}#articulos`
 
@@ -140,7 +150,7 @@ export default async function ArticlePage({ params }: PageProps) {
         className="mx-4 rounded-lg bg-neutral-100 py-10 text-green-900 sm:py-16 lg:rounded-xl xl:rounded-2xl 2xl:rounded-3xl"
       >
         <Container>
-          <div className="mx-auto mb-8 flex max-w-2xl flex-wrap items-center justify-between gap-4 border-b border-green-900/15 pb-6">
+          <div className="mx-auto mb-10 flex max-w-xl flex-wrap items-center justify-between gap-4 border-b border-green-900/15 pb-6">
             <PlainButtonLink href="/publicaciones" className="w-fit">
               <ArrowNarrowLeftIcon className="size-5" />
               Publicaciones
@@ -161,7 +171,7 @@ export default async function ArticlePage({ params }: PageProps) {
           <Container>
             <ul
               aria-label="Temas del artículo"
-              className="mx-auto mt-10 flex max-w-2xl flex-wrap gap-2 border-t border-green-900/15 pt-6"
+              className="mx-auto mt-12 flex max-w-xl flex-wrap gap-2 border-t border-green-900/15 pt-6"
             >
               {article.tags.map((tag) => (
                 <li key={tag}>
@@ -177,34 +187,64 @@ export default async function ArticlePage({ params }: PageProps) {
           </Container>
         ) : null}
         <Container>
-          <footer className="mx-auto mt-10 max-w-2xl border-t border-green-900/15 pt-8">
-            <p className="mb-4 text-xs/4 font-semibold tracking-[0.14em] text-green-700 uppercase">Autor</p>
-            <a
-              href="https://www.instagram.com/ricardo.sanchez.mx/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex w-fit max-w-full items-center gap-4 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:gap-5"
-            >
-              <Image
-                src="/lic-ricardo-sanchez.jpg"
-                alt="Lic. Ricardo Sánchez"
-                width={96}
-                height={96}
-                sizes="(min-width: 640px) 96px, 80px"
-                className="size-20 shrink-0 rounded-full object-cover sm:size-24"
-              />
-              <div className="min-w-0">
-                <p className="font-serif text-xl/6 text-green-950 transition-colors group-hover:text-orange-600 sm:text-2xl/7">
-                  Lic. Ricardo Sánchez
-                </p>
-                <p className="mt-1 max-w-sm text-sm/5 text-green-700">
-                  Especialista en Optimización Fisiometabólica y Longevidad
-                </p>
-              </div>
-            </a>
+          <footer className="mx-auto mt-10 flex max-w-xl items-center gap-4 border-t border-green-900/15 pt-8 sm:gap-5">
+            <Image
+              src="/lic-ricardo-sanchez.jpg"
+              alt="Lic. Ricardo Sánchez"
+              width={80}
+              height={80}
+              sizes="(min-width: 640px) 80px, 64px"
+              className="size-16 shrink-0 rounded-full object-cover sm:size-20"
+            />
+            <div className="flex min-w-0 flex-col">
+              <span className="text-xs/5 font-semibold tracking-[0.14em] text-green-700 uppercase">Escrito por</span>
+              <a
+                href={AUTHOR_INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-fit font-serif text-xl/7 text-green-950 transition-colors hover:text-orange-600 sm:text-2xl/8"
+              >
+                Lic. Ricardo Sánchez
+              </a>
+              <span className="text-sm/6 text-green-700">Especialista en Optimización Fisiometabólica y Longevidad</span>
+              <a
+                href={AUTHOR_INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm/6 font-medium text-green-800 transition-colors hover:text-orange-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+              >
+                <InstagramIcon className="size-4" aria-hidden="true" />
+                @ricardo.sanchez.mx
+              </a>
+            </div>
           </footer>
         </Container>
       </article>
+
+      {related.length > 0 ? (
+        <aside aria-labelledby="mas-publicaciones" className="px-4">
+          <Container className="flex flex-col gap-8 py-16 sm:py-20">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <Heading id="mas-publicaciones" level={2}>
+                Más publicaciones
+              </Heading>
+              <PlainButtonLink href="/publicaciones#articulos">
+                Ver todas <ArrowNarrowRightIcon />
+              </PlainButtonLink>
+            </div>
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+              {related.map((item) => (
+                <ArticleCard
+                  key={item.id}
+                  article={item}
+                  readingMinutes={relatedMinutes.get(item.slug)}
+                  headingLevel={3}
+                />
+              ))}
+            </div>
+          </Container>
+        </aside>
+      ) : null}
     </>
   )
 }

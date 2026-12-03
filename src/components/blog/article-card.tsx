@@ -6,11 +6,15 @@ export function ArticleCard({
   article,
   readingMinutes,
   priority = false,
+  headingLevel = 2,
 }: {
   article: ArticleSummary
   readingMinutes?: number
   priority?: boolean
+  /** 3 cuando las tarjetas van bajo otro h2, como en «Más publicaciones». */
+  headingLevel?: 2 | 3
 }) {
+  const Title = `h${headingLevel}` as const
   const cover = article.cover_image
   const date = formatArticleShortDate(article.published_at)
 
@@ -40,7 +44,7 @@ export function ArticleCard({
         <span className="text-xs/5 font-semibold tracking-[0.08em] text-orange-600 uppercase">
           {article.category.name}
         </span>
-        <h2 className="article-card-title transition-colors group-hover:text-orange-600">{article.title}</h2>
+        <Title className="article-card-title transition-colors group-hover:text-orange-600">{article.title}</Title>
         {article.synopsis ? <p className="line-clamp-3 text-sm/6 text-green-900/72">{article.synopsis}</p> : null}
         {date || readingMinutes ? (
           <div className="mt-auto flex flex-wrap items-center gap-x-2 pt-3 text-xs/5 text-green-700">

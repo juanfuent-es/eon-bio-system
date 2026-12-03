@@ -41,7 +41,7 @@ function listingHref(filters: Filters) {
 }
 
 const description =
-  'Artículos, evidencia y casos clínicos explicados con claridad para ayudarte a comprender mejor tu metabolismo, tu fuerza y tu salud, y tomar decisiones con más criterio.'
+  'Artículos, evidencia y casos clínicos explicados con claridad para ayudarte a comprender mejor tu metabolismo, tu fuerza, tu salud, y tomar decisiones con más criterio.'
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const metadata = pageMetadata({ title: 'Publicaciones | EON BioSystem', description })

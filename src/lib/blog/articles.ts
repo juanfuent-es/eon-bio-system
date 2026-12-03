@@ -217,6 +217,23 @@ export async function getReadingMinutes(slugs: string[]) {
   return new Map(entries)
 }
 
+/**
+ * Hasta `limit` artículos para «Más publicaciones»: primero los de la misma categoría
+ * y, si no alcanzan, los más recientes. Nunca incluye el artículo actual.
+ */
+export async function getRelatedArticles(article: Pick<ArticleSummary, 'slug' | 'category'>, limit = 3) {
+  const pageSize = String(limit + 1)
+  const [sameCategory, latest] = await Promise.all([
+    listArticles({ category: article.category.slug, pageSize }).catch(() => ({ data: null })),
+    listArticles({ pageSize }).catch(() => ({ data: null })),
+  ])
+  const related = new Map<string, ArticleSummary>()
+  for (const item of [...(sameCategory.data?.items ?? []), ...(latest.data?.items ?? [])]) {
+    if (item.slug !== article.slug && !related.has(item.slug)) related.set(item.slug, item)
+  }
+  return [...related.values()].slice(0, limit)
+}
+
 export function getCanonicalArticleUrl(slug: string) {
   return new URL(`/publicaciones/${slug}`, SITE_URL).toString()
 }
